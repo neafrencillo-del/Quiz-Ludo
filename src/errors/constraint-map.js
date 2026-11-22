@@ -14,4 +14,14 @@ module.exports = {
     code: 'ALREADY_JOINED',
     message: 'This account has already joined this game.',
   },
+  users_school_id_key: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'An account with this school ID already exists.',
+  },
+  users_email_key: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'An account with this email already exists.',
+  },
 };
