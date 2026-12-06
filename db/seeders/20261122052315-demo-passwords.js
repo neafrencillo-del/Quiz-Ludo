@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    const demoPassword = 'ScholarRun123!';
+    const demoPassword = 'QuizLudo123!';
     const hash = await bcrypt.hash(demoPassword, 10);
 
     await queryInterface.bulkUpdate(
