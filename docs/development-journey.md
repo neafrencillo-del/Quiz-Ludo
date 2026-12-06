@@ -1,6 +1,6 @@
-# Development journey: [your game title] API
+# Development journey: Quiz Ludo API
 
-Student: [your name] · Section: [3-1 or 3-2] · Group: [group name]
+Student: Nea Frencillo · Section: 3-1 · Group: group 10
 
 One entry per milestone, written the week you did it. Newest at the bottom.
 

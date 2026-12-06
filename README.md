@@ -80,3 +80,12 @@ Base URL: `http://localhost:3001/api/v1`
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Demo accounts
+
+| School ID | Role | Password |
+|---|---|---|
+| ADMIN-001 | ADMIN | QuizLudo123! |
+| HOST-001 | HOST | QuizLudo123! |
+| HOST-002 | HOST | QuizLudo123! |
+| 2099-0003 | HOST | QuizLudo123! |
