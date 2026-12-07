@@ -1,4 +1,8 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
+
+// The only columns a client may sort by.
+const SORTABLE = ['set_id', 'title', 'subject', 'created_at'];
 
 const idParam = param('id')
   .isInt({ min: 1 }).withMessage('id must be a positive whole number')
@@ -23,7 +27,24 @@ const isPublic = () => body('is_public')
   .optional()
   .isBoolean({ strict: true }).withMessage('is_public must be true or false');
 
+const includeRule = query('include')
+  .optional()
+  .isIn(['questions']).withMessage('include must be: questions');
+
 const createRules = [title(), subject(), isPublic()];
+
+const listRules = [
+  ...pageRules,
+  ...sortRules(SORTABLE),
+  query('q')
+    .optional()
+    .isString().withMessage('q must be text')
+    .bail()
+    .trim()
+    .isLength({ max: 60 }).withMessage('q must be at most 60 characters long'),
+];
+
+const getRules = [idParam, includeRule];
 
 const updateRules = [
   idParam,
@@ -39,4 +60,4 @@ const updateRules = [
   }),
 ];
 
-module.exports = { idParam, createRules, updateRules };
+module.exports = { SORTABLE, idParam, createRules, listRules, getRules, updateRules };
