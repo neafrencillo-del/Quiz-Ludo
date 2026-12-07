@@ -17,6 +17,17 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M2 · The question bank
 
+- Dates worked: [your dates] · Time spent: [hours]
+- Goal: Let hosts manage question sets and their questions, with paging, search and a cover picture.
+- What I built: Question and Session models, question repository, service, controller and validator, paging and search on /question-sets, nested /question-sets/:id/questions, the cover upload, a migration for the missing columns, a finished demo game, and a Question bank folder in Postman (50 requests).
+- Evidence: [pull request link] · [two or three commit hashes from git log --oneline -5]
+- Problem I hit: /results crashed because the tables had no code, nickname, score or ended_at. The demo seeder then failed with a duplicate session_id, because older seeders typed their IDs in.
+- How I solved it: I added a migration for the columns, and made the new seeder compute its own IDs and move the counters forward.
+- Decision I made and why: The server chooses a question's position inside a transaction with the set row locked, so two requests at once cannot get the same number. The cost: a little more code per insert.
+- Changes to my design set: sessions now have code, question_set_id, started_at and ended_at; players have nickname, score and completed; questions have position; question sets have cover.
+- What I would explain to a classmate: Column names cannot be bound as SQL parameters, so ?sort= must be one of a fixed list, and a search word is bound safely.
+- AI tools: [say what you used it for]
+
 ## M3 · Gameplay
 
 ## M4 · Automated tests and server preparation
