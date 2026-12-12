@@ -2,68 +2,39 @@
 
 module.exports = {
   async up(queryInterface) {
-    const db = queryInterface.sequelize;
-
-    // 1. Find the parents that an earlier seeder created (using exact table/column names)
-    const [[host]] = await db.query("SELECT user_id FROM users WHERE school_id = '2099-0001';");
-    const [[set]] = await db.query("SELECT set_id FROM question_sets WHERE title = 'Library Orientation Basics';");
-
-    // 2. Insert the finished game session
-    await queryInterface.bulkInsert('game_sessions', [{
-      set_id: set.set_id,
-      host_id: host.user_id,
-      join_pin: '418263',
-      status: 'CLOSED',
-      started_at: new Date('2026-10-09T01:00:00Z'),
-      ended_at: new Date('2026-10-09T01:12:00Z'),
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }]);
-
-    // 3. Insert players / game results for this session (at least 3 completed, 1 DNF / left early, 1 tie)
-    const [[player1]] = await db.query("SELECT user_id FROM users WHERE school_id = '2099-0002';");
-    const [[player2]] = await db.query("SELECT user_id FROM users WHERE school_id = '2099-0003';");
-    const [[player3]] = await db.query("SELECT user_id FROM users WHERE school_id = '2099-0004';");
-    const [[player4]] = await db.query("SELECT user_id FROM users WHERE school_id = '2099-0005';");
-
-    await queryInterface.bulkInsert('players', [
-      {
-        session_id: 1, // Or dynamic lookup if needed, matching your session
-        user_id: player1.user_id,
-        score: 100,
-        status: 'COMPLETED', // Winner 1 (Tie)
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        session_id: 1,
-        user_id: player2.user_id,
-        score: 100, // Awkward case: Tie score
-        status: 'COMPLETED', // Winner 2 (Tie)
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        session_id: 1,
-        user_id: player3.user_id,
-        score: 70,
-        status: 'COMPLETED', // Completed player 3
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        session_id: 1,
-        user_id: player4.user_id,
-        score: 20,
-        status: 'LEFT_EARLY', // Unfinished player requirement
-        createdAt: new Date(),
-        updatedAt: new Date()
-      }
-    ]);
+    await queryInterface.sequelize.query(`
+      INSERT INTO users (school_id, full_name, email, role, created_at)
+      VALUES
+        ('2099-0001', 'Demo Host', 'host@example.test', 'HOST', NOW()),
+        ('2099-0099', 'Second Demo Host', 'host2@example.test', 'HOST', NOW()),
+        ('2099-0101', 'Demo Player One', 'player1@example.test', 'PLAYER', NOW()),
+        ('2099-0102', 'Demo Player Two', 'player2@example.test', 'PLAYER', NOW()),
+        ('2099-0103', 'Demo Player Three', 'player3@example.test', 'PLAYER', NOW()),
+        ('2099-0104', 'Demo Player Four', 'player4@example.test', 'PLAYER', NOW())
+      ON CONFLICT DO NOTHING;
+    `);
+    await queryInterface.sequelize.query(`
+      INSERT INTO hosts (user_id, created_at)
+      SELECT user_id, NOW()
+        FROM users
+       WHERE role = 'HOST'
+         AND NOT EXISTS (
+           SELECT 1 FROM hosts existing WHERE existing.user_id = users.user_id
+         )
+      ON CONFLICT (user_id) DO NOTHING;
+    `);
   },
 
   async down(queryInterface) {
-    await queryInterface.bulkDelete('players', null, {});
-    await queryInterface.bulkDelete('game_sessions', { join_pin: '418263' }, {});
-  }
+    await queryInterface.sequelize.query(`
+      DELETE FROM hosts
+       WHERE user_id IN (
+         SELECT user_id FROM users
+          WHERE school_id IN ('2099-0001', '2099-0099', '2099-0101', '2099-0102', '2099-0103', '2099-0104')
+       );
+    `);
+    await queryInterface.bulkDelete('users', {
+      school_id: ['2099-0001', '2099-0099', '2099-0101', '2099-0102', '2099-0103', '2099-0104'],
+    }, {});
+  },
 };
