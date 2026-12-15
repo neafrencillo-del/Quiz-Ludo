@@ -2,7 +2,7 @@
 # In the Render dashboard: New > Blueprint > this repository. Render reads this file.
 services:
   - type: web
-    name: quiz-ludo-nea
+    name: quiz-ludo-neafrencillo
     runtime: node
     plan: free
     region: singapore
@@ -14,7 +14,7 @@ services:
         value: production
       - key: DATABASE_URL
         fromDatabase:
-          name: quiz-ludo-nea-db
+          name: quiz-ludo-neafrencillo-db
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
@@ -31,7 +31,7 @@ services:
         sync: false
 
 databases:
-  - name: quiz-ludo-nea-db
+  - name: quiz-ludo-neafrencillo-db
     plan: free
     region: singapore
     databaseName: quiz_ludo
