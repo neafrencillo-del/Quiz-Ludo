@@ -2,6 +2,8 @@ const playerRepository = require('../repositories/player.repository');
 const sessionService = require('./session.service');
 const { conflict } = require('../errors/app-error');
 
+const COLORS = ['red', 'blue', 'green', 'yellow'];
+
 async function join(code, nickname, user) {
   const session = await sessionService.findOrFail(code);
 
@@ -22,6 +24,7 @@ async function join(code, nickname, user) {
       session_id: session.session_id,
       user_id: user.user_id,
       nickname,
+      color: COLORS[seatsTaken % COLORS.length],
       last_seen_at: new Date(),
     });
     return { session, player, created: true };

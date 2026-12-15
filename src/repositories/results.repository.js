@@ -45,7 +45,9 @@ async function findFinishedGamePlayers(since) {
   }
 
   const dialect = sequelize.getDialect();
-  const codeCol = sessionCols.session_code ? 's.session_code' : sessionCols.code ? 's.code' : null;
+  const codeCol = sessionCols.session_code ? 's.session_code'
+    : sessionCols.join_pin ? 's.join_pin'
+    : sessionCols.code ? 's.code' : null;
   const sessionCodeExpr = sixDigitCodeExpr(codeCol, 's.session_id', dialect);
 
   const startedAtExpr = sessionCols.started_at
@@ -68,7 +70,9 @@ async function findFinishedGamePlayers(since) {
       ? 'CAST(u.user_id AS TEXT)'
       : 'CAST(u.user_id AS CHAR)';
 
-  const nicknameExpr = userCols.nickname
+  const nicknameExpr = playerCols.nickname
+    ? 'COALESCE(sp.nickname, u.full_name)'
+    : userCols.nickname
     ? 'COALESCE(u.nickname, u.full_name)'
     : userCols.full_name
       ? 'u.full_name'

@@ -14,4 +14,9 @@ router.patch('/:code', requireUser('HOST', 'ADMIN'), rules.statusRules, validate
 router.post('/:code/players', requireUser(), rules.joinRules, validate, playerController.join);
 router.get('/:code/players', rules.codeParam, validate, playerController.list);
 
+// Playing
+router.get('/:code/question', requireUser(), rules.codeParam, validate, sessionController.currentQuestion);
+router.post('/:code/answers', requireUser(), rules.answerRules, validate, sessionController.answer);
+router.get('/:code/leaderboard', requireUser(), rules.leaderboardRules, validate, sessionController.leaderboard);
+
 module.exports = router;

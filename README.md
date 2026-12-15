@@ -60,15 +60,53 @@ Base URL: `http://localhost:3001/api/v1`
 
 ## What "completed" means in my game
 
-[A player is considered to have completed a game when they finish all rounds of the Quiz Ludo board match by reaching the final home tile or completing all assigned trivia questions, regardless of whether they won or lost the match.]
+A player has **completed** a game when they answered **every question** of its question set before the host closed the game. The server decides this when the host closes the game (`PATCH /sessions/:code` with `status: CLOSED`). A player who joined but missed a question is not completed, whatever their score.
+
+## Scoring
+
+The server measures the time and the score; an answer carries only `question_id` and `choice_id`.
+
+```
+points = round(base_points * (1 - elapsed / (2 * time_limit)))    correct, and in time
+points = 0                                                         wrong, or later than the limit
+```
+
+Example: base 1000, limit 20 s, correct after 10 s gives 750. Equal scores share a rank (1, 2, 2, 4).
 
 ## Tables
 
-[- `Players` (Stores player registration, student ID, profile info, and match connection status)
-- `Rooms` (Manages active Ludo game lobbies, match states, and player capacity)
-- `Questions` (Stores quiz questions, categories, difficulty levels, and multiple-choice options)
-- `GameSessions` (Tracks individual player match sessions, current board positions, dice rolls, and scores)
-- `MatchResults` (Records final standings, completion timestamps, and scores submitted to the Hub)]
+- `users` (accounts: school ID, name, email, role, password hash)
+- `hosts` (host profiles, from Week 10)
+- `question_sets` (a host's quiz; optional cover picture)
+- `questions` (one question of a set: position, time limit, base points)
+- `choices` (2 to 4 answer options per question; exactly one is correct)
+- `sessions` (a game: join code, status, current question, who hosts it)
+- `session_players` (one seat per account per game, with nickname, score and completed)
+- `answers` (one answer per player per question)
+- `token_positions` (board token positions, from Week 10)
+
+## Playing a game
+
+| Step | Endpoint |
+|---|---|
+| Host creates a game | `POST /sessions` `{ "set_id": 1 }` |
+| Players join | `POST /sessions/:code/players` `{ "nickname": "Ana" }` |
+| Host starts it | `PATCH /sessions/:code` `{ "status": "RUNNING" }` |
+| Read the question | `GET /sessions/:code/question` |
+| Answer | `POST /sessions/:code/answers` `{ "question_id": 1, "choice_id": 2 }` |
+| Host goes to the next question | `PATCH /sessions/:code` `{ "current_position": 2 }` |
+| Leaderboard | `GET /sessions/:code/leaderboard?limit=10` |
+| Host closes the game | `PATCH /sessions/:code` `{ "status": "CLOSED" }` |
+
+## How to run the tests
+
+```
+npm test              # unit tests (jest.mock) and HTTP tests (supertest), on the <DB_NAME>_test database
+npm run test:coverage # the same, with a coverage report in coverage/
+npx newman run "postman/CS313 API.postman_collection.json" --env-var baseUrl=http://localhost:3001/api/v1 --env-var hubKey=dev-hub-key
+```
+
+The tests rebuild the separate `<DB_NAME>_test` database every run, so your own data is never touched.
 
 ## Database scripts
 

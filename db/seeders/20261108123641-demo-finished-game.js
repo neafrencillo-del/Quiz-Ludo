@@ -32,6 +32,7 @@ module.exports = {
         color: colors[idx],
         joined_at: startedAt,
       };
+      if (playerCols.nickname) row.nickname = ['Ben', 'Ana', 'Cara'][idx];
       if (playerCols.status) row.status = 'completed';
       if (playerCols.completed) row.completed = true;
       if (playerCols.finished_at) row.finished_at = endedAt;

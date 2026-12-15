@@ -1,6 +1,8 @@
 // Builds the Express app. Does NOT start listening - server.js does that.
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
+const helmet = require('helmet');
 const morgan = require('morgan');
 const swaggerUi = require('swagger-ui-express');
 const env = require('./config/env');
@@ -11,25 +13,23 @@ const errorHandler = require('./middlewares/error-handler');
 
 const app = express();
 
-const allowedOrigins = String(env.corsOrigins || process.env.CORS_ORIGINS || '')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
+// Render (and most hosts) put a proxy in front of the API.
+app.set('trust proxy', 1);
 
+// Only the pages listed in CORS_ORIGINS may read our answers in a browser.
+// (curl and Postman ignore CORS: it does not protect /results - the Hub key does.)
 const corsOptions = {
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    return callback(null, false);
-  },
-  credentials: true,
+  origin: (origin, done) => done(null, !origin || env.corsOrigins.includes(origin)),
 };
 
 // Middleware runs in this order for every request.
 if (env.nodeEnv !== 'test') app.use(morgan('dev'));
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors(corsOptions));
 app.use(express.json());
+
+// Question-set cover pictures
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 const serveOpenApiJson = (_req, res) => {
   res.status(200).json(openapiSpec);

@@ -59,11 +59,7 @@ module.exports = {
           {
             set_id: set_id,
             question_text: 'What does CPU stand for?',
-            option_a: 'Central Processing Unit',
-            option_b: 'Computer Personal Unit',
-            option_c: 'Central Processor Utility',
-            option_d: 'Control Processing Unit',
-            correct_answer: 'A',
+            position: 1,
             created_at: new Date(),
           },
         ], {});
