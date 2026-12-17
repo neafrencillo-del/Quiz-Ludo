@@ -4,7 +4,7 @@
 
 | Item | Value |
 |---|---|
-| Base URL (production) | https://RENDER-NAME.onrender.com/api/v1 |
+| Base URL (production) | https://quiz-ludo-neafrencillo.onrender.com/api/v1 |
 | Base URL (local) | http://localhost:3001/api/v1 |
 | Contract | Hub Contract v1.3; Swagger UI at `/docs/`, `src/docs/openapi.yaml` |
 | CORS | Add the origin of the frontend (for example `http://localhost:5173` while developing, and the deployed address later) to `CORS_ORIGINS`, comma-separated, in the Render dashboard. Any other origin is refused by the browser. |

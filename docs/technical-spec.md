@@ -59,7 +59,7 @@ The project has 64 Jest tests in 10 files: unit tests that mock the repositories
 
 ## 6. Deployment
 
-The API runs on Render as one free web service plus one free PostgreSQL database, described by `render.yaml`. The build command is `npm ci`. The start command is `npm run start:render`, which runs the migrations, creates the first admin from `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` if it does not exist yet, and starts the server. Render checks `/api/v1/health`. The secrets (`JWT_SECRET`, `HUB_API_KEY`, `CORS_ORIGINS`, the admin credentials) are set in the Render dashboard and never written in a file. The live address is https://RENDER-NAME.onrender.com/api/v1 and the documentation is at `/docs/`. On the free plan the web service goes to sleep after about 15 minutes without requests, so the first request afterwards can take close to a minute, and the free database has a limited lifetime and size.
+The API runs on Render as one free web service plus one free PostgreSQL database, described by `render.yaml`. The build command is `npm ci`. The start command is `npm run start:render`, which runs the migrations, creates the first admin from `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` if it does not exist yet, and starts the server. Render checks `/api/v1/health`. The secrets (`JWT_SECRET`, `HUB_API_KEY`, `CORS_ORIGINS`, the admin credentials) are set in the Render dashboard and never written in a file. The live address is https://quiz-ludo-neafrencillo.onrender.com/api/v1 and the documentation is at `/docs/`. On the free plan the web service goes to sleep after about 15 minutes without requests, so the first request afterwards can take close to a minute, and the free database has a limited lifetime and size.
 
 ## 7. Decisions and their reasons
 

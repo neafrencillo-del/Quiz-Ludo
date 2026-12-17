@@ -1,84 +1,119 @@
-# Quiz-Ludo Data Dictionary
+# Data dictionary: Quiz Ludo API
 
-## 1. `users`
-Stores player and host accounts (Design Change Notice 01).
+Nine tables in PostgreSQL, built by the migrations in `db/migrations/`. Keys: PK = primary key, FK = foreign key, UQ = unique.
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `user_id` | `INTEGER` / `UUID` | `PRIMARY KEY` | Unique user identifier |
-| `school_id` | `STRING` | `UNIQUE`, `NOT NULL` | Student or faculty school ID |
-| `nickname` | `STRING` | `NOT NULL` | Display name in lobbies and leaderboards |
-| `password_hash` | `STRING` | `NOT NULL` | Bcrypt password hash (never returned in API responses) |
-| `role` | `STRING` | `NOT NULL`, default `'PLAYER'` | Account role (`PLAYER` or `ADMIN`) |
-| `created_at` | `TIMESTAMP` | `NOT NULL` | Record creation timestamp |
-| `updated_at` | `TIMESTAMP` | `NOT NULL` | Last update timestamp |
+## `users`
+Accounts of players, hosts and admins.
 
-## 2. `hosts`
-Stores host profiles permitted to run game sessions.
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `user_id` | integer | no | auto number | PK | Identifier of the account |
+| `school_id` | varchar(50) | no | | UQ | Student or staff school ID, used to log in (like `2099-0003`) |
+| `full_name` | varchar(100) | no | | | The person's full name |
+| `email` | varchar(100) | no | | UQ | Email address |
+| `role` | varchar(20) | no | `PLAYER` | | `PLAYER`, `HOST` or `ADMIN`; new accounts are always PLAYER |
+| `password_hash` | varchar(60) | yes | | | bcrypt hash of the password; never returned by the API |
+| `created_at` | timestamp | no | now | | When the account was created |
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `host_id` | `INTEGER` | `PRIMARY KEY` | Unique host identifier |
-| `user_id` | `INTEGER` | `FOREIGN KEY -> users.user_id` | Linked user account |
-| `display_name` | `STRING` | `NOT NULL` | Host label shown to players |
-| `created_at` | `TIMESTAMP` | `NOT NULL` | Record creation timestamp |
+## `hosts`
+Host profiles (one row per account that may run games).
 
-## 3. `question_sets`
-Groups quiz questions into reusable sets or decks.
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `host_id` | integer | no | auto number | PK | Identifier of the host profile |
+| `user_id` | integer | no | | FK users.user_id (cascade) | The account that is a host |
+| `created_at` | timestamp | no | now | | When the profile was created |
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `question_set_id` | `INTEGER` | `PRIMARY KEY` | Unique question set identifier |
-| `title` | `STRING` | `NOT NULL` | Question set title |
-| `description` | `TEXT` | `NULLABLE` | Topic or curriculum summary |
-| `created_by` | `INTEGER` | `FOREIGN KEY -> users.user_id` | Author account |
-| `created_at` | `TIMESTAMP` | `NOT NULL` | Record creation timestamp |
+## `question_sets`
+A host's quiz.
 
-## 4. `questions`
-Stores individual trivia prompts, choices, and answers.
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `set_id` | integer | no | auto number | PK | Identifier of the question set |
+| `host_id` | integer | no | | FK users.user_id (cascade) | The account that owns the set |
+| `title` | varchar(150) | no | | | Title of the quiz |
+| `subject` | varchar(60) | yes | | | Subject or topic |
+| `is_public` | boolean | no | `false` | | Whether other hosts may run games with this set |
+| `picture` | varchar(255) | yes | | | Path of the cover picture under `/uploads/covers/` |
+| `created_at` | timestamp | no | now | | When the set was created |
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `question_id` | `INTEGER` | `PRIMARY KEY` | Unique question identifier |
-| `question_set_id` | `INTEGER` | `FOREIGN KEY -> question_sets.question_set_id` | Parent question set |
-| `prompt` | `TEXT` | `NOT NULL` | Question text |
-| `choices` | `JSONB` / `TEXT` | `NOT NULL` | Answer options |
-| `correct_answer` | `STRING` | `NOT NULL` | Expected answer value or key |
-| `points` | `INTEGER` | `NOT NULL`, default `10` | Score awarded for a right answer |
+## `questions`
+One question of a set.
 
-## 5. `sessions`
-Represents a Quiz-Ludo match or room lifecycle.
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `question_id` | integer | no | auto number | PK | Identifier of the question |
+| `set_id` | integer | no | | FK question_sets.set_id (cascade) | The set the question belongs to |
+| `question_text` | text | no | | | The question shown to players |
+| `position` | integer | no | 1 | | Order of the question in the set (1, 2, 3 ...) |
+| `time_limit_seconds` | integer | no | 20 | | Seconds players have to answer (5 to 120) |
+| `base_points` | integer | no | 1000 | | Points for an instant correct answer (1 to 10000) |
+| `created_at` | timestamp | no | now | | When the question was created |
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `session_id` | `INTEGER` | `PRIMARY KEY` | Unique session identifier |
-| `session_code` | `STRING(6)` | `UNIQUE`, `NOT NULL` | 6-digit join/hub code (`100000`–`999999`) |
-| `host_id` | `INTEGER` | `FOREIGN KEY -> hosts.host_id` | Session host |
-| `question_set_id` | `INTEGER` | `FOREIGN KEY -> question_sets.question_set_id` | Selected question set |
-| `status` | `STRING` | `NOT NULL` | Lifecycle state (`WAITING`, `ACTIVE`, `FINISHED`) |
-| `started_at` | `TIMESTAMP` | `NULLABLE` | Game start timestamp |
-| `ended_at` | `TIMESTAMP` | `NULLABLE` | Game completion timestamp (`ISO-8601`) |
+## `choices`
+The 2 to 4 answer options of a question; exactly one is correct.
 
-## 6. `session_players`
-Tracks player participation, score, and completion per session.
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `choice_id` | integer | no | auto number | PK | Identifier of the choice |
+| `question_id` | integer | no | | FK questions.question_id (cascade) | The question the choice belongs to |
+| `choice_text` | varchar(255) | no | | | Text of the option |
+| `is_correct` | boolean | no | `false` | One true per question (partial unique index `choices_one_correct_per_question`) | Whether this option is the right answer |
+| `position` | integer | no | | UQ with `question_id` (`choices_question_position_unique`) | Order of the option (1 to 4) |
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `player_id` | `INTEGER` | `PRIMARY KEY` | Unique seat/participation record ID |
-| `session_id` | `INTEGER` | `FOREIGN KEY -> sessions.session_id` | Target game session |
-| `user_id` | `INTEGER` | `FOREIGN KEY -> users.user_id` | Seated player account |
-| `score` | `INTEGER` | `NOT NULL`, default `0` | Accumulated quiz score |
-| `completed` | `BOOLEAN` | `NOT NULL`, default `false` | Whether player finished the game |
-| *Unique Index* | `session_id, user_id` | `UNIQUE` | Enforces one seat per account per game |
+## `sessions`
+One game, from lobby to close.
 
-## 7. `token_positions`
-Tracks Ludo board piece movement for each player in a session.
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `session_id` | integer | no | auto number | PK | Identifier of the game |
+| `user_id` | integer | yes | | FK users.user_id (set null on delete) | The host who runs the game (`host_id` in the code) |
+| `set_id` | integer | yes | | FK question_sets.set_id (restrict) | The question set being played |
+| `join_pin` | varchar(6) | yes | | UQ (`sessions_join_pin_key`) | 6-digit code players use to join |
+| `status` | varchar(50) | no | `LOBBY` | | `LOBBY`, `RUNNING` or `CLOSED` |
+| `max_players` | integer | no | 4 | | Seats in the game |
+| `current_position` | integer | no | 0 | | Position of the question the game is on (0 before it starts) |
+| `question_started_at` | timestamp | yes | | | When the current question opened; the server's clock for scoring |
+| `started_at` | timestamp | yes | | | When the host started the game |
+| `ended_at` | timestamp | yes | | | When the host closed the game |
+| `created_at` | timestamp | no | now | | When the game was created |
+| `updated_at` | timestamp | no | now | | Last change |
 
-| Column | Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `token_position_id` | `INTEGER` | `PRIMARY KEY` | Unique token state ID |
-| `session_id` | `INTEGER` | `FOREIGN KEY -> sessions.session_id` | Associated game session |
-| `player_id` | `INTEGER` | `FOREIGN KEY -> session_players.player_id` | Owning player seat |
-| `token_index` | `INTEGER` | `NOT NULL` | Board piece index |
-| `position` | `INTEGER` | `NOT NULL`, default `0` | Current board tile / track step |
-| `updated_at` | `TIMESTAMP` | `NOT NULL` | Last movement timestamp |
+## `session_players`
+One seat per account per game.
+
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `player_id` | integer | no | auto number | PK | Identifier of the seat |
+| `session_id` | integer | no | | FK sessions.session_id (cascade); UQ with `user_id` | The game |
+| `user_id` | integer | no | | FK users.user_id (cascade) | The player's account |
+| `color` | varchar(50) | no | | | Token color given on joining |
+| `nickname` | varchar(24) | yes | | | Name shown on the leaderboard (2 to 24 characters) |
+| `score` | integer | no | 0 | | Total points so far |
+| `completed` | boolean | no | `false` | | True when the player answered every question before the game was closed |
+| `last_seen_at` | timestamp | yes | | | Last time the player was seen in the game |
+| `joined_at` | timestamp | no | now | | When the player joined |
+
+## `answers`
+One answer per player per question.
+
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `answer_id` | integer | no | auto number | PK | Identifier of the answer |
+| `player_id` | integer | no | | FK session_players.player_id (cascade); UQ with `question_id` | Who answered |
+| `question_id` | integer | no | | FK questions.question_id (cascade) | Which question |
+| `choice_id` | integer | no | | FK choices.choice_id (cascade) | The option chosen |
+| `is_correct` | boolean | no | | | Whether the choice was right (decided by the server) |
+| `elapsed_ms` | integer | no | | | Milliseconds between the question opening and the answer, measured by the server |
+| `points_awarded` | integer | no | 0 | | Points earned for this answer |
+| `answered_at` | timestamp | no | now | | When the answer arrived |
+
+## `token_positions`
+Board token positions (stored for the Ludo board; no endpoint moves tokens yet).
+
+| Column | Type | Null | Default | Keys and rules | Description |
+|---|---|---|---|---|---|
+| `position_id` | integer | no | auto number | PK | Identifier of the row |
+| `player_id` | integer | no | | FK session_players.player_id (cascade) | The seat that owns the token |
+| `position` | integer | no | 0 | | Square the token is on |
+| `updated_at` | timestamp | no | now | | Last move |

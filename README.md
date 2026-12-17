@@ -1,10 +1,12 @@
-# [Quiz Ludo] API
+# Quiz Ludo API
 
-Backend API for **[Quiz Ludo]**, a tournament game for the SorSU Bulan Campus library.
+Backend API for **Quiz Ludo**, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
-- Developer: [Nea Frencillo] ([neafrencillo-del]), BSCS [3-1]
-- Group and game concept: [Group 10]
+- Developer: Nea Frencillo (neafrencillo-del), BSCS 3-1
+- Group and game concept: Group 10
+
+Live API: https://quiz-ludo-neafrencillo.onrender.com/api/v1
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
@@ -20,8 +22,8 @@ This is my own build of my group's game concept. Every commit in this repository
 ## Setup
 
 ```
-git clone [repository-url]
-cd [folder-name]
+git clone https://github.com/neafrencillo-del/Quiz-Ludo.git
+cd Quiz-Ludo
 npm install
 ```
 
@@ -43,12 +45,15 @@ npm run dev
 | PORT | 3001 | Port the API listens on (the library assigns the final port at deployment) |
 | DB_HOST | 127.0.0.1 | PostgreSQL host |
 | DB_PORT | 5432 | PostgreSQL port |
-| DB_NAME | your_game_slug | Database name: your game slug, with underscores |
+| DB_NAME | quiz_ludo | Database name |
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| JWT_SECRET | (64 random hex characters) | Secret that signs login tokens. Never commit this. |
+| JWT_EXPIRES_IN | 1h | How long a login token lasts |
+| CORS_ORIGINS | http://localhost:5173 | Frontend addresses allowed to call the API, comma-separated |
 
-## Endpoints (Hub Contract v1.2)
+## Endpoints (Hub Contract v1.3)
 
 Base URL: `http://localhost:3001/api/v1`
 

@@ -1,6 +1,6 @@
 # User guide: Quiz Ludo API
 
-How each kind of user works with the API. Base URL: https://RENDER-NAME.onrender.com/api/v1. Every endpoint can be tried in Swagger UI at `/docs/`. To try the examples on your own computer, use `http://localhost:3001/api/v1` instead.
+How each kind of user works with the API. Base URL: https://quiz-ludo-neafrencillo.onrender.com/api/v1. Every endpoint can be tried in Swagger UI at `/docs/`. To try the examples on your own computer, use `http://localhost:3001/api/v1` instead.
 
 ## Players
 
