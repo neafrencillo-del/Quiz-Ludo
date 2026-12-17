@@ -6,7 +6,13 @@ const router = Router();
 
 // Hub Contract endpoints: open to everyone (/results is guarded by the Hub key),
 // so they come before currentUser.
-router.use('/health', require('./health.routes'));
+router.get('/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'quiz-ludo-api',
+  });
+});
+
 router.use('/game-info', require('./game-info.routes'));
 router.use('/results', require('./results.routes'));
 
