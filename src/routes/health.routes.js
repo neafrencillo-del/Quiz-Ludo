@@ -1,8 +1,12 @@
 const { Router } = require('express');
-const healthController = require('../controllers/health.controller');
 
 const router = Router();
 
-router.get('/', healthController.getHealth);
+router.get('/', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'quiz-ludo-api',
+  });
+});
 
 module.exports = router;
